@@ -68,7 +68,7 @@ final-project-machine-learning/
 ### 1. Clone the repository
 
 ```bash
-git clone -b staging https://github.com/vinmarvin/final-project-machine-learning.git
+git clone https://github.com/Mesazane/final-project-machine-learning.git
 cd final-project-machine-learning
 ```
 
