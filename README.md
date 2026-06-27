@@ -6,7 +6,7 @@ An end-to-end Natural Language Processing (NLP) pipeline to automatically classi
 
 **Try the app instantly (no installation required):**
 
-[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/goodbutbaddev/osha-injury-classifier)
+[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/goodbutbaddev/oshainjuryclassifier)
 
 > Deployed as a Gradio web app on Hugging Face Spaces — paste any English accident narrative and get an instant classification.
 
