@@ -2,6 +2,16 @@
 
 An end-to-end Natural Language Processing (NLP) pipeline to automatically classify the source of occupational injuries based on unstructured free-text narratives from OSHA Severe Injury Reports (2015-2025).
 
+## 🚀 Live Demo
+
+**Try the app instantly (no installation required):**
+
+[![Hugging Face Spaces](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Spaces-blue)](https://huggingface.co/spaces/goodbutbaddev/osha-injury-classifier)
+
+> Deployed as a Gradio web app on Hugging Face Spaces — paste any English accident narrative and get an instant classification.
+
+---
+
 ## Project Overview
 
 Occupational Safety and Health Administration (OSHA) narratives contain rich, unstructured data about workplace accidents. This project tackles the challenge of **extreme class imbalance** (9.5:1 ratio) to classify accident narratives into 9 main OIICS (Occupational Injury and Illness Classification System) divisions.
@@ -14,6 +24,28 @@ By implementing **TF-IDF (N-Grams)** and a **Linear Support Vector Machine (SVM)
 - **Cost-Sensitive Learning**: Handled extreme class imbalance naturally by adjusting the loss function penalty, avoiding memory-crashing SMOTE on large TF-IDF matrices.
 - **Temporal Drift Validation**: Evaluated model robustness by training on historical data (≤ 2023) and forcing predictions on unseen future data (≥ 2024).
 
+## Model Performance
+
+### Main Evaluation (Full Dataset — 105k rows, 80/20 hold-out)
+
+| Metric | Score |
+| :--- | :---: |
+| Accuracy | 0.797 |
+| Macro-F1 | 0.761 |
+| Macro Precision | 0.753 |
+| Macro Recall | 0.775 |
+
+### Architecture Comparison (25k Subset, 5000 TF-IDF features)
+
+| Model Architecture         | Latency  | Accuracy | Macro-F1 |
+| :-------------------------- | :------: | :------: | :------: |
+| **Linear SVM (Proposed)**   | **1.2s** | **0.762**| **0.720**|
+| XGBoost                     | 47.7s    | 0.754    | 0.698    |
+| Multilayer Perceptron (MLP) | 122.3s   | 0.719    | 0.677    |
+| Random Forest               | 1.3s     | 0.648    | 0.526    |
+
+> Linear SVM is selected as the proposed model due to its optimal trade-off between speed and Macro-F1 on sparse TF-IDF matrices. Full evaluation details (cross-validation, ablation study, hyperparameter tuning, and temporal hold-out) are available in the notebook.
+
 ## Repository Structure
 
 ```text
@@ -25,7 +57,7 @@ final-project-machine-learning/
 │
 ├── WorkPlaceSafety_SourceClassification_Lengkap.ipynb      # Main notebook: EDA, preprocessing, training & evaluation
 ├── January2015toOctober2025.csv                            # Raw OSHA Severe Injury Reports dataset
-├── inference.py                                            # Interactive script to classify new narratives
+├── inference.py                                            # Interactive CLI script to classify new narratives
 ├── requirements.txt                                        # Python dependencies with pinned versions
 ├── .gitignore
 └── README.md
@@ -36,7 +68,7 @@ final-project-machine-learning/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Mesazane/final-project-machine-learning.git
+git clone -b staging https://github.com/vinmarvin/final-project-machine-learning.git
 cd final-project-machine-learning
 ```
 
@@ -83,24 +115,14 @@ python inference.py
 Sumber Cedera (OIICS Division): ---> [ Mesin ] <---
 ```
 
-## Model Performance (25k Subset Comparison)
-
-| Model Architecture        | Latency  | Accuracy  | Macro-F1  |
-| :------------------------- | :------: | :-------: | :-------: |
-| **Linear SVM (Proposed)**  | **2.1s** | **0.797** | **0.761** |
-| Logistic Regression        | ~3.0s    | 0.898     | 0.876     |
-| XGBoost                    | 76.1s    | 0.698     | 0.753     |
-| Multilayer Perceptron (ANN)| 250.2s   | 0.719     | 0.677     |
-
-> **Note:** Linear SVM is selected as the proposed model due to its optimal trade-off between speed, accuracy, and F1 performance on sparse TF-IDF matrices. Full evaluation details (including cross-validation, hyperparameter tuning, and temporal hold-out) are available in the notebook.
-
 ## Methodology
 
 1. **Dataset Preparation** — 105k+ OSHA narratives mapped to 9 OIICS Division classes via the first digit of the `Source` code.
-2. **Text Preprocessing** — Lowercasing, regex cleaning, English stopword removal, and Snowball stemming.
-3. **Feature Extraction** — TF-IDF with unigrams + bigrams (`max_features=8000`, `sublinear_tf=True`).
-4. **Model Training** — Linear SVM with `class_weight='balanced'` and GridSearchCV for hyperparameter tuning.
-5. **Evaluation** — 5-fold cross-validation, stratified hold-out (80/20), and temporal hold-out (train ≤2023, test ≥2024).
+2. **Data Quality Analysis** — Duplicate detection, short-narrative filtering, and per-class word count statistics.
+3. **Text Preprocessing** — Lowercasing, regex cleaning, English stopword removal, and Snowball stemming.
+4. **Feature Extraction** — TF-IDF with unigrams + bigrams (`max_features=8000`, `sublinear_tf=True`), validated via feature count experiment.
+5. **Model Training** — Linear SVM with `class_weight='balanced'` and GridSearchCV for hyperparameter tuning (`C=0.5`).
+6. **Evaluation** — 5-fold cross-validation, ablation study, stratified hold-out (80/20), error analysis, and temporal hold-out (train ≤2023, test ≥2024).
 
 ## Contributors
 
@@ -108,3 +130,5 @@ Sumber Cedera (OIICS Division): ---> [ Mesin ] <---
 - Ryan Marvin Sirait
 - Yudha Putra Dwinanda
 - Fauzan Aydan Mustofa
+
+**Supervised by:** Dini Adni Navastara, S.Kom, M.Sc. — Teknik Informatika, ITS Surabaya
